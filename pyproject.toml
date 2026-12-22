@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "frigate-squawk"
+version = "0.1.0"
+description = "Play a sound on a remote camera when Frigate raises an alert."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "aiomqtt>=2.3,<3",
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.6,<3",
+    # 0.16.0 is the lowest release verified to accept Host(bc_only=...); 0.11.10 does not.
+    "reolink-aio>=0.16,<1",
+    "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "pytest-asyncio>=0.24,<2",
+    "httpx>=0.27,<1",
+    "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+    "types-PyYAML",
+    "build",
+]
+
+[project.scripts]
+frigate-squawk = "frigate_squawk.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/frigate_squawk"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["src"]
