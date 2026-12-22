@@ -1,0 +1,33 @@
+# Copy to config.yml and point SQUAWK_CONFIG at it. Passwords and tokens are never written
+# here: every "*_env" key is the NAME of an environment variable that holds the secret.
+
+dry_run: true          # log what would ring, touch no camera. Set to false to go live.
+cooldown_seconds: 60   # per camera, at least 1. A failed alert does not start the cooldown.
+
+mqtt:
+  enabled: true
+  host: mosquitto.example.lan
+  port: 1883
+  topic: frigate/reviews
+  # username: frigate
+  # password_env: MQTT_PASSWORD   # if set, the variable must be non-empty or startup fails
+
+http:                  # POST /webhook/frigate, GET /healthz
+  enabled: true
+  # Default is 127.0.0.1:8080 (this host only). In a container, or when Frigate runs on
+  # another host, bind to all interfaces AND set a token:
+  bind: 0.0.0.0:8080
+  token_env: SQUAWK_TOKEN   # clients must send the header "X-Squawk-Token: <value>"
+
+# Key = the camera name in Frigate.
+cameras:
+  front_door:
+    type: reolink            # see backends/__init__.py for the supported types
+    capability: siren        # optional, default siren; startup fails if the type cannot do it
+    zones: [porch]           # optional: only ring for these zones
+    labels: [person]         # optional: only ring for these objects
+    options:                 # brand specific, validated by the backend at startup
+      host: 192.168.1.50
+      channel: 0
+      username: admin
+      password_env: FRONT_DOOR_PASSWORD
